@@ -1,6 +1,6 @@
 {
   "name": "typo3-typoscript-ref",
-  "version": "1.6.5",
+  "version": "1.6.6",
   "description": "TYPO3 TypoScript, TSconfig and Fluid reference with version-aware local lookup",
   "author": {
     "name": "Lufox Digital GmbH",
