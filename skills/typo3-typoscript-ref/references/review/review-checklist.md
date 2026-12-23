@@ -39,7 +39,7 @@
 - [ ] No raw PHP or logic in templates (use ViewHelpers/DataProcessors)
 - [ ] All user-visible strings use f:translate
 - [ ] f:format.raw only used for known-safe content (never user input) in HTML output
-- [ ] Plain text templates (`*.fluid.txt`, up to v13 `*.txt`) and mail subjects print variables with f:format.raw (`security.md`, Plain Text Output)
+- [ ] Plain text templates (`*.txt`, since v14 also `*.fluid.txt`) and mail subjects print variables with f:format.raw (`security.md`, Plain Text Output)
 - [ ] f:link.typolink used instead of manual <a> tags
 - [ ] Layouts and Partials used for repeated markup (DRY)
 - [ ] No inline styles (use CSS classes)

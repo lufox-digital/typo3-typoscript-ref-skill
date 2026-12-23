@@ -44,7 +44,7 @@ sanitized.
 ### Plain Text Output — Escaping Is the Defect
 
 Fluid escapes for HTML in every template, whatever the output is. In a text mail template
-(`*.fluid.txt`, up to v13 also `*.txt`) and in the subject section of a mail, a site name such as
+(`*.txt`, since v14 also `*.fluid.txt`) and in the subject section of a mail, a site name such as
 `Müller & Söhne's` then reaches the reader as `Müller &amp; Söhne&#039;s`, and a link with two
 parameters is broken by `&amp;`.
 
