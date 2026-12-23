@@ -41,9 +41,32 @@ use it as a general-purpose sanitizer for user-submitted data.
 the correct ViewHelper when HTML input from editors or external sources must be rendered but still
 sanitized.
 
+### Plain Text Output — Escaping Is the Defect
+
+Fluid escapes for HTML in every template, whatever the output is. In a `*.fluid.txt` mail template and
+in the subject section of a mail, a site name such as `Müller & Söhne's` then reaches the reader as
+`Müller &amp; Söhne&#039;s`, and a link with two parameters is broken by `&amp;`.
+
+```html
+<!-- Mail/Welcome.fluid.txt: nothing renders HTML here -->
+Welcome to {siteName -> f:format.raw()}
+{confirmationUrl -> f:format.raw()}
+```
+
+- Print variables with `f:format.raw` in the text template and in the subject, also user input: a
+  mail sent as `text/plain` renders no markup.
+- Keep the escaping in the HTML twin of the same mail. A partial that both parts render cannot use
+  `f:format.raw`.
+- Do not wrap such text in `f:spaceless`: it removes line breaks between `>` and `<`.
+- Test the subject and the text part with a value that holds `&` and `'`.
+- TYPO3 Core has the same defect in its own mails: [#111958](https://forge.typo3.org/issues/111958)
+  (subject) and [#111959](https://forge.typo3.org/issues/111959) (text part). Once the Core decodes
+  the subject itself, `f:format.raw` in the subject still gives the right text, except for a value
+  that contains an entity such as `&amp;` literally.
+
 ### Rules
 
-- Never use `{variable -> f:format.raw()}` with user-submitted data
+- Never use `{variable -> f:format.raw()}` with user-submitted data in HTML output (plain text output: next section)
 - Never use `f:format.html` as a sanitizer for user input — it is for RTE content
 - Use `f:sanitize.html` (v12+) when rendering HTML from untrusted or semi-trusted sources
 - Keep auto-escaping active by default; only opt out when you have explicit control over the value
