@@ -22,7 +22,7 @@ rendering. This protects against XSS as long as raw output ViewHelpers are not u
 
 `f:format.raw` disables all escaping. Only use it for content that is fully controlled by trusted
 CMS authors (e.g., RTE fields stored in `tt_content`). Never apply it to any value that can be
-influenced by frontend users or external systems.
+influenced by frontend users or external systems, as long as the output is HTML.
 
 ### f:format.html — Applies parseFunc, Still Risky
 
@@ -41,9 +41,38 @@ use it as a general-purpose sanitizer for user-submitted data.
 the correct ViewHelper when HTML input from editors or external sources must be rendered but still
 sanitized.
 
+### Plain Text Output — Escaping Is the Defect
+
+Fluid escapes for HTML in every template, whatever the output is. In a text mail template
+(`*.txt`, since v14 also `*.fluid.txt`) and in the subject section of a mail, a site name such as
+`Müller & Söhne's` then reaches the reader as `Müller &amp; Söhne&#039;s`, and a link with two
+parameters is broken by `&amp;`.
+
+The body of `Mail/Welcome.fluid.txt`:
+
+```html
+Welcome to {siteName -> f:format.raw()}
+{confirmationUrl -> f:format.raw()}
+```
+
+- Print variables and `f:translate` output with `f:format.raw` in the text template, also user input:
+  a mail part sent as `text/plain` renders no markup.
+- Do the same in the `Subject` section of both files. A mail in format `html` takes its subject from
+  the HTML template.
+- Keep the escaping in the body of the HTML twin. A partial that both parts render cannot use
+  `f:format.raw`.
+- Do not wrap such text in `f:spaceless`: it removes line breaks between `>` and `<`.
+- Test the subject and the text part with a value that holds `&` and `'`.
+- TYPO3 Core has the same defect in its own mails: [#111958](https://forge.typo3.org/issues/111958)
+  (subject) and [#111959](https://forge.typo3.org/issues/111959) (text part). Once the Core decodes
+  the subject itself, `f:format.raw` in the subject still gives the right text, except for a value
+  that contains an entity such as `&amp;` literally.
+- Until [#111959](https://forge.typo3.org/issues/111959) is merged, the `SystemEmail` layout of the
+  Core still escapes the site name in the text footer. Override the text layout as well.
+
 ### Rules
 
-- Never use `{variable -> f:format.raw()}` with user-submitted data
+- Never use `{variable -> f:format.raw()}` with user-submitted data in HTML output (plain text output: see Plain Text Output above)
 - Never use `f:format.html` as a sanitizer for user input — it is for RTE content
 - Use `f:sanitize.html` (v12+) when rendering HTML from untrusted or semi-trusted sources
 - Keep auto-escaping active by default; only opt out when you have explicit control over the value

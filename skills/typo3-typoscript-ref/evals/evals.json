@@ -186,5 +186,29 @@
       { "type": "content", "pattern": "\\{accessTokens\\}" },
       { "type": "content", "pattern": "(string|literal|always (true|truthy))" }
     ]
+  },
+  {
+    "name": "fluid_plain_text_mail_escaping",
+    "prompt": "Our TYPO3 extension sends a FluidEmail. In the plain text part and in the subject the site name Müller & Söhne arrives as Müller &amp; Söhne. The HTML part looks right. What do I change?",
+    "assertions": [
+      { "type": "content", "pattern": "f:format\\.raw" },
+      { "type": "content", "pattern": "(plain[ -]?text|text (part|template|body|version)|\\.txt)" },
+      { "type": "content", "pattern": "subject" },
+      {
+        "type": "content",
+        "pattern": "(HTML[^.]*(keep|stay|remain|escap|unchanged|leave)|(keep|leave|not)[^.]*HTML)"
+      },
+      { "type": "must_not", "pattern": "(do not|don't|never) (keep|leave|escape)[^.]*HTML" }
+    ],
+    "samples": {
+      "passing": "Fluid escapes variables for HTML in every template, also in the .fluid.txt file. Print the variables there and in the subject section with {siteName -> f:format.raw()}. The HTML body should remain escaped.",
+      "failing": [
+        "Set the charset of the mail to utf-8 and clear the cache.",
+        "Use {siteName -> f:format.htmlspecialchars()} in the text template.",
+        "Use f:format.raw in the subject. Keep the HTML part escaped.",
+        "Use f:format.raw in the plain text part. Keep the HTML part escaped.",
+        "Use f:format.raw in the plain text part and in the subject. Do not leave the HTML part escaped."
+      ]
+    }
   }
 ]

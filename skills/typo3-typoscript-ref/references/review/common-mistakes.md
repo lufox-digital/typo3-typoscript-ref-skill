@@ -103,7 +103,7 @@ Right: Page TSconfig for TCEFORM, mod.*, TCEMAIN
 
 ### XSS via f:format.raw
 
-Wrong: {userInput -> f:format.raw()} — XSS vulnerability
+Wrong: {userInput -> f:format.raw()} in HTML output — XSS vulnerability (right in plain text output, see security.md)
 Right: {userInput} (auto-escaped) or use f:sanitize.html
 
 ### f:translate Key Format
