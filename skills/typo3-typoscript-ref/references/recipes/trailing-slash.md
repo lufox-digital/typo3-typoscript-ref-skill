@@ -85,6 +85,8 @@ curl -s --compressed -o /dev/null -w '%{http_code}\n' "$url"
 curl -s --compressed -o /dev/null -w '%{http_code}\n' -H 'Cookie: staticfilecache=typo_user_logged_in' "$url"
 ```
 
+These corrections are only for a site whose addresses all end with a slash
+(`default: /` as shown before). A site that generates `/contact` must not get them.
 Close every way that the project uses:
 
 - **Generated PHP file** (`enableGeneratorPhp`), where the web server runs it:
@@ -97,13 +99,16 @@ Close every way that the project uses:
   stored already keep the old code.
 - **Stored HTML files** (`index`, `.gz`, `.br`), where a web server rule delivers
   them, on Apache also next to the PHP file: deliver them only for a URI that ends
-  with a slash or whose last segment has a dot (`/sitemap.xml`). Put such a rule
+  with a slash or whose last segment has a dot (`/sitemap.xml`). TYPO3 removes dots
+  from page slugs. If a route enhancer puts a dot into the last segment of a page
+  address, exempt only the file names that the project serves. Put such a rule
   into the project and never into a web server image that several projects share:
   TYPO3 generates URLs without the slash by default, and those projects would lose
   the cache.
 - **Fallback middleware** (`useFallbackMiddleware`): an event listener on
   `CacheRuleFallbackEvent` calls `setSkipProcessing(true)` for a path that has
-  neither the trailing slash nor a dot in its last segment.
+  neither the trailing slash nor a dot in its last segment, with the same exemption
+  as for the stored HTML files.
 
 Test it against a **stored** page with the request above: `/contact/` twice, then
 `/contact`. On an empty cache the redirect works, and the defect stays hidden.
