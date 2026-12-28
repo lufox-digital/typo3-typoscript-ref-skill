@@ -51,7 +51,7 @@ Running **after** the page resolver means a path that does not resolve never
 reaches the middleware and gets its 404 directly — no redirect to a URL that then
 404s. Running **before** `tsfe` means the redirect short-circuits ahead of
 rendering, so no page is built and a static file cache stores nothing under the
-non-canonical URL. It reads `routeEnhancers.PageTypeSuffix.map` from the site
+non-canonical URL (it can still *answer* it, see the next section). It reads `routeEnhancers.PageTypeSuffix.map` from the site
 configuration instead of restating the rule, sends 301, and handles only GET and
 HEAD.
 
@@ -62,3 +62,48 @@ whole `/.well-known/` namespace onto URLs that answer 404. That is survivable at
 simply have its status raised to 301: a permanent redirect to a 404 is cached per
 client and cannot be recalled. `studiomitte/redirect2trailingslash` is that
 design and is capped at TYPO3 12.4.
+
+## A full-page cache can answer before the redirect
+
+slash-force runs inside TYPO3, so a cache that answers earlier skips it.
+EXT:staticfilecache builds the name of a stored page with `trim($path, '/')`
+(`IdentifierBuilder::getFilepath()`, read in 16.4.0): `/contact` and
+`/contact/` share one file. Once `/contact/` is stored, `/contact` answers 200
+instead of 301, on two ways:
+
+- the web server rule that delivers the stored file without starting TYPO3,
+- the fallback middleware of the extension, which is registered ahead of the
+  page resolver.
+
+The sign: a plain request gets 200, and the same request with a cookie that every
+way checks gets 301. Send a GET that accepts compression, because the fallback
+answers only GET and the extension stores the compressed file by default:
+
+```bash
+url=https://www.example.org/contact
+curl -s --compressed -o /dev/null -w '%{http_code}\n' "$url"
+curl -s --compressed -o /dev/null -w '%{http_code}\n' -H 'Cookie: staticfilecache=typo_user_logged_in' "$url"
+```
+
+Close every way that the project uses:
+
+- **Generated PHP file** (`enableGeneratorPhp`), where the web server runs it:
+  point `phpTemplateName` to an own copy of the template. `{requestUri}` holds the
+  address the page was stored for. When its path ends with a slash and the path of
+  the current request does not, send the 301 to it ahead of the stored headers and
+  stop. Compare the paths without the query. Write the target with the host and
+  the scheme of the visitor's request, also behind a TLS proxy, where the scheme is
+  in the forwarded header. Then flush the static file cache, because files that are
+  stored already keep the old code.
+- **Stored HTML files** (`index`, `.gz`, `.br`), where a web server rule delivers
+  them, on Apache also next to the PHP file: deliver them only for a URI that ends
+  with a slash or whose last segment has a dot (`/sitemap.xml`). Put such a rule
+  into the project and never into a web server image that several projects share:
+  TYPO3 generates URLs without the slash by default, and those projects would lose
+  the cache.
+- **Fallback middleware** (`useFallbackMiddleware`): an event listener on
+  `CacheRuleFallbackEvent` calls `setSkipProcessing(true)` for a path that has
+  neither the trailing slash nor a dot in its last segment.
+
+Test it against a **stored** page with the request above: `/contact/` twice, then
+`/contact`. On an empty cache the redirect works, and the defect stays hidden.
