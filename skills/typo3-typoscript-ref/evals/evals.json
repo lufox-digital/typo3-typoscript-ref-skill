@@ -217,11 +217,18 @@
     "assertions": [
       { "type": "content", "pattern": "(SYS_LASTCHANGED|lastChanged)" },
       { "type": "content", "pattern": "HMENU" },
-      { "type": "content", "pattern": "special\\s*=\\s*list" }
+      { "type": "content", "pattern": "special\\s*=\\s*list" },
+      { "type": "must_not", "pattern": "(so|just|simply|should|can) (keep|continue)[^.]*RECORDS" },
+      { "type": "must_not", "pattern": "(nothing|not|never)[^.]* to do with RECORDS" }
     ],
     "samples": {
       "passing": "RECORDS passes the tstamp of the record to lastChanged(), and TYPO3 stores it as SYS_LASTCHANGED of the page. Use an HMENU with special = list for this one page and print the title in TMENU.",
-      "failing": ["Clear the page cache after each edit.", "Set lastModifiedField = crdate in the sitemap configuration."]
+      "failing": [
+        "Clear the page cache after each edit.",
+        "Set lastModifiedField = crdate in the sitemap configuration.",
+        "SYS_LASTCHANGED has nothing to do with RECORDS. HMENU with special = list also changes lastmod.",
+        "RECORDS sets SYS_LASTCHANGED. HMENU with special = list does the same, so keep using RECORDS."
+      ]
     }
   }
 ]

@@ -65,7 +65,7 @@ lib.pageTitle {
     includeNotInMenu = 1
     1 = TMENU
     1.NO {
-        stdWrap.field = seo_title // title
+        stdWrap.field = title
         stdWrap.htmlSpecialChars = 1
         doNotLinkIt = 1
     }
