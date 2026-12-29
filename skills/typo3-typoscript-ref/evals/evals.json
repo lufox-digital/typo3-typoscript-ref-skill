@@ -210,5 +210,18 @@
         "Use f:format.raw in the plain text part and in the subject. Do not leave the HTML part escaped."
       ]
     }
+  },
+  {
+    "name": "records_changes_lastmod",
+    "prompt": "In TYPO3 v14 a page prints the title of another page through a RECORDS object with tables = pages. Since then its lastmod in sitemap.xml changes whenever somebody edits the other page. Why, and how do I print the title without that effect?",
+    "assertions": [
+      { "type": "content", "pattern": "(SYS_LASTCHANGED|lastChanged)" },
+      { "type": "content", "pattern": "HMENU" },
+      { "type": "content", "pattern": "special\\s*=\\s*list" }
+    ],
+    "samples": {
+      "passing": "RECORDS passes the tstamp of the record to lastChanged(), and TYPO3 stores it as SYS_LASTCHANGED of the page. Use an HMENU with special = list for this one page and print the title in TMENU.",
+      "failing": ["Clear the page cache after each edit.", "Set lastModifiedField = crdate in the sitemap configuration."]
+    }
   }
 ]

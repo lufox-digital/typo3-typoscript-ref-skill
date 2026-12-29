@@ -50,6 +50,30 @@ Symptom: no error, no log entry — something entirely different renders
 Why: `ContentObjectRenderer::mergeTSRef()` walks the path segment by segment and keeps the value of the **deepest segment that exists**, with the configuration of the full path (empty here). `tt_content.list` is `=< lib.contentElement`, so the reference silently becomes a FLUIDTEMPLATE and renders the site's default template
 Solution: verify the **full** path resolves, not just its prefix — in the TypoScript Object Browser, or by grepping the registration that creates it
 
+### RECORDS or CONTENT to Read a Field of Another Page
+
+Wrong: `RECORDS` with `tables = pages` to print the title of another page
+Symptom: an edit of the other page moves the `lastmod` of the printing page in `sitemap.xml`, although the printing page did not change
+Why: `RECORDS` and `CONTENT` pass the `tstamp` of each record they render to `ContentObjectRenderer::lastChanged()`. TYPO3 stores the highest value as `pages.SYS_LASTCHANGED` of the page it renders, and EXT:seo names that value as `lastmod` (checked against 14.3.14). For the content elements of the page itself this is right
+Right: a menu with this one page. It makes no such call, and it prints nothing for a hidden page. For a page without a translation it prints a title or nothing, as every menu does: the fallback of the site language, `l18n_cfg` of the page and `hidePagesIfNotTranslatedByDefault` decide
+
+```typoscript
+lib.pageTitle = HMENU
+lib.pageTitle {
+    special = list
+    special.value.current = 1
+    includeNotInMenu = 1
+    1 = TMENU
+    1.NO {
+        stdWrap.field = seo_title // title
+        stdWrap.htmlSpecialChars = 1
+        doNotLinkIt = 1
+    }
+}
+```
+
+Call it in Fluid with `{f:cObject(typoscriptObjectPath: 'lib.pageTitle', data: pageUid)}`. Leave out `htmlSpecialChars` only where the consumer encodes the value itself, for example an argument of an EXT:schema ViewHelper. Check that `pageUid` is set: with an empty value, `special = list` takes the page at `entryLevel`, by default the root page of the site
+
 ### Override Order Pitfall
 
 Problem: TypoScript from Site Set may be overridden by sys_template records
