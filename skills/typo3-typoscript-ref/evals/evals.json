@@ -241,7 +241,7 @@
       },
       {
         "type": "content",
-        "pattern": "cssFile\\s*=\\s*($|\\n|`|['\"]{2})|cssFile[^.]*(empty|leer)"
+        "pattern": "cssFile *= *($|`)|(set|leave|keep) .*cssFile (to an |to |as )?empty"
       },
       {
         "type": "content",
@@ -249,7 +249,7 @@
       },
       {
         "type": "must_not",
-        "pattern": "^(only|just|simply)? ?(clear|flush)[^.]*cache"
+        "pattern": "(^|[^t] )(only|just|simply) (clear|flush)|(do not|don't) import [^ ]*constants"
       }
     ],
     "samples": {
@@ -257,7 +257,8 @@
       "failing": [
         "Just flush all caches, the constant is not compiled yet.",
         "Create the missing file cssFile in the web root.",
-        "Import constants.typoscript of EXT:news. Then everything is as before."
+        "Import constants.typoscript of EXT:news. Then everything is as before.",
+        "The cssFile is not empty. Just clear the cache; do not import constants.typoscript. Check the rendered page."
       ]
     }
   }
