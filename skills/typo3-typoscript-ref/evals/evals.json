@@ -230,5 +230,35 @@
         "RECORDS sets SYS_LASTCHANGED. HMENU with special = list does the same, so keep using RECORDS."
       ]
     }
+  },
+  {
+    "name": "extension_setup_without_constants",
+    "prompt": "The browser console of my TYPO3 13 site shows a 404 for /{$plugin.tx_news.settings.cssFile}. The sitepackage imports EXT:news/Configuration/TypoScript/setup.typoscript. What is wrong, and how do I fix it without a change of the look?",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "constants\\.typoscript|site set"
+      },
+      {
+        "type": "content",
+        "pattern": "cssFile\\s*=\\s*($|\\n|`|['\"]{2})|cssFile[^.]*(empty|leer)"
+      },
+      {
+        "type": "content",
+        "pattern": "curl|page source|rendered"
+      },
+      {
+        "type": "must_not",
+        "pattern": "^(only|just|simply)? ?(clear|flush)[^.]*cache"
+      }
+    ],
+    "samples": {
+      "passing": "The setup is imported without the constants of EXT:news, so the placeholder stays in the page. Import EXT:news/Configuration/TypoScript/constants.typoscript in the constants of the sitepackage and set plugin.tx_news.settings.cssFile to an empty value, because its default loads the style sheet of EXT:news. Then check the rendered pages for {$ with curl.",
+      "failing": [
+        "Just flush all caches, the constant is not compiled yet.",
+        "Create the missing file cssFile in the web root.",
+        "Import constants.typoscript of EXT:news. Then everything is as before."
+      ]
+    }
   }
 ]

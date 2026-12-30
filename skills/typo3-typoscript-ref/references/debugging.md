@@ -19,6 +19,7 @@
 | "Page not found (404)" | No page record or wrong domain/language | Check site configuration and page visibility |
 | "Access denied (403)" | Frontend user permissions | Check fe_group settings on page/content |
 | "TypoScript condition parse error" | Invalid Symfony Expression Language | Check condition syntax, use expression builder |
+| `{$plugin.tx_…}` or another `{$…}` in the page source | No constant of that name: often the setup of an extension is imported without its constants | Load the constants or the site set of that extension, see "Setup of an Extension Imported Without Its Constants" in `review/common-mistakes.md` |
 
 ---
 

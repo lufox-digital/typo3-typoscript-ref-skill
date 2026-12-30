@@ -13,6 +13,7 @@
 - [ ] Conditions use Symfony Expression Language (no legacy bracket syntax)
 - [ ] No getTSFE() in conditions (removed in v14 — use page, request, site instead)
 - [ ] @import used for file includes (INCLUDE_TYPOSCRIPT removed in v14)
+- [ ] The constants of each extension are loaded when its setup is imported (a rendered page contains no `{$`)
 - [ ] userFunc/postUserFunc callables registered via opt-in (required in v14, #108054)
 - [ ] No config.absRefPrefix (removed in v14 — use config.forceAbsoluteUrls if needed)
 - [ ] Copy (<) vs reference (=<) used correctly
