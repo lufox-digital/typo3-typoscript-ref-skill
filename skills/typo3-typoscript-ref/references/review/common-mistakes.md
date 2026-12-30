@@ -32,6 +32,31 @@ Wrong: <INCLUDE_TYPOSCRIPT: source="FILE:EXT:my_ext/Configuration/TypoScript/set
 Right: @import 'EXT:my_ext/Configuration/TypoScript/setup.typoscript'
 (INCLUDE_TYPOSCRIPT was removed in v14; deprecated since v13.4)
 
+### Setup of an Extension Imported Without Its Constants
+
+Wrong: `@import 'EXT:news/Configuration/TypoScript/setup.typoscript'` in the setup of a sitepackage, while nothing loads the constants of EXT:news
+Symptom: the placeholder itself is in the page. EXT:news 12.3.3 on TYPO3 13.4.42 rendered `<link href="{$plugin.tx_news.settings.cssFile}" rel="stylesheet">`, a request that ends in a 404, and on article pages the same in `og:site_name` and `twitter:card`, which nobody sees in the browser
+Why: TYPO3 leaves `{$name}` in the text when no constant of that name exists. The page renders without an error
+Right: load both files of the extension. With site sets, name the set of the extension (`georgringer/news`) under `dependencies` in the set of the sitepackage, which brings both. Without site sets, import the constants in the constants of the sitepackage:
+
+```typoscript
+@import 'EXT:news/Configuration/TypoScript/constants.typoscript'
+
+# The default of this constant loads the style sheet of EXT:news.
+# Empty keeps a site that styles the news itself as it is.
+plugin.tx_news.settings.cssFile =
+```
+
+On a running site, read the defaults first in both ways: a constant that was missing gets a value now, and a feature can switch on. With a set, the line for `cssFile` goes into `constants.typoscript` of the sitepackage's own set, which TYPO3 loads after its dependencies
+Check one page of each kind (start page, list, article). The first command must succeed, the second one must print nothing:
+
+```bash
+curl -sSfL URL -o page.html && grep -c '</html>' page.html
+grep -oE '\{\$[^}]+\}' page.html
+```
+
+The files alone do not prove the mistake, because a static template in a `sys_template` record can load the constants too
+
 ### userFunc Without Opt-In Registration (v14)
 
 Problem: TypoScript/TSconfig callables (userFunc, postUserFunc, ...) are no longer executed unless explicitly registered (#108054)
